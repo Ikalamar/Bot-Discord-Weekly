@@ -12,10 +12,8 @@ Ce tournoi sert de clone source.
 
 ```json
 {
-  "Bagarre 2 Bar": {
-    "SSBU": 684607,
-    "2XKO,SSBU": 937245,
-    "SF6,SSBU": 937441
+  "O'Corner Pressure": {
+    "SSBU": 973841
   },
   "72 Hit Combo": {
     "SSBU": 937445
@@ -50,10 +48,10 @@ fichier fournit l'heure.
 
 ```json
 {
-  "Bagarre 2 Bar": {
+  "O'Corner Pressure": {
     "dayOfWeek": "tuesday",
     "startTime": "18:00",
-    "endTime": "23:00",
+    "endTime": "22:30",
     "timezone": "Europe/Paris"
   },
   "72 Hit Combo": {

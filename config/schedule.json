@@ -1,9 +1,9 @@
 {
   "_comment": "Horaires fixes par weekly, donnes par l'organisateur. Format 24h, HH:MM.",
-  "Bagarre 2 Bar": {
+  "O'Corner Pressure": {
     "dayOfWeek": "tuesday",
     "startTime": "18:00",
-    "endTime": "23:00",
+    "endTime": "22:30",
     "timezone": "Europe/Paris"
   },
   "72 Hit Combo": {

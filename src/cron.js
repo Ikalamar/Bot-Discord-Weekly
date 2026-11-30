@@ -5,8 +5,8 @@
 //   - sinon -> creation + publication + annonce, sans intervention. Sans modele
 //     exact pour les jeux : creation SANS publication, puis demande de validation
 //     aux TOs (salon de controle) avant de publier et annoncer
-//   - echec -> message d'instructions manuelles, pour qu'aucune weekly ne
-//     passe a la trappe en silence
+//   - echec -> message d'instructions manuelles dans le salon de controle (pas
+//     les salons d'annonces), pour qu'aucune weekly ne passe a la trappe en silence
 //
 // Chaque ligne est traitee independamment : un echec n'empeche pas les autres
 // de passer. Les succes sont memorises (src/state.js) pour ne pas etre
@@ -17,7 +17,7 @@ const sheets = require('./sheets');
 const tournament = require('./startgg/tournament');
 const { findExistingMatch } = require('./startgg/duplicate-check');
 const { hasBeenProcessed, markProcessed, getLastCheckDate, setLastCheckDate } = require('./state');
-const { announce, successMessage, manualFallbackMessage } = require('./discord/announce');
+const { announce, notifyAdmin, successMessage, manualFallbackMessage } = require('./discord/announce');
 const { askConfirmation, askPublishConfirmation } = require('./discord/confirm');
 const { loadConfig } = require('./config-store');
 
@@ -116,7 +116,7 @@ async function processRows(client) {
       console.log(`Tournoi cree pour "${row.name}": ${result.url}`);
     } catch (err) {
       console.error(`Creation automatique echouee pour "${row.name}":`, err.message);
-      await announce(client, manualFallbackMessage(row, err)).catch(() => {});
+      await notifyAdmin(client, manualFallbackMessage(row, err)).catch(() => {});
     }
   }
   return true;

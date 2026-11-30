@@ -78,4 +78,5 @@ Vérifications dans l'ordre :
 4. Message d'erreur exact dans le terminal, point de départ du diagnostic.
 
 En cas d'échec, instructions de création manuelle postées automatiquement
-dans les salons d'annonces.
+dans le salon de contrôle (`/salon-admin`), jamais dans les salons d'annonces.
+Sans salon de contrôle configuré, le message n'est écrit que dans le terminal.

@@ -10,7 +10,7 @@ En-têtes en ligne 1, données à partir de la ligne 2 :
 
 | A : Nom | B : Date | C : Jeux | D : Type |
 | --- | --- | --- | --- |
-| `Bagarre 2 Bar #138` | `25/08/2026` | `SSBU, SF6` | `Weekly` |
+| `O'Corner Pressure #8` | `25/08/2026` | `SSBU, SF6` | `Weekly` |
 
 **A, Nom** : nom exact de la page start.gg créée. Sert aussi à détecter le
 type de weekly et à vérifier si le tournoi existe déjà.
@@ -32,7 +32,7 @@ mêle.
 
 Par expression régulière sur la colonne Nom :
 
-- `bagarre 2 bar` / `bagarre de bar` → type `Bagarre 2 Bar`
+- `o'corner pressure` (apostrophe facultative) → type `O'Corner Pressure`
 - `72 hit combo` → type `72 Hit Combo`
 
 Détermine les horaires ([`schedule.json`](Fichiers-de-configuration#scheduljson))
@@ -54,10 +54,10 @@ locale](Fonctionnement-technique#m%C3%A9moire-locale)).
 
 | Nom | Date | Jeux | Type |
 | --- | --- | --- | --- |
-| Bagarre 2 Bar #138 | 25/08/2026 | SSBU, SF6 | Weekly |
+| O'Corner Pressure #8 | 25/08/2026 | SSBU, SF6 | Weekly |
 | 72 Hit Combo #13 | 23/08/2026 | SSBU | Weekly |
 | Tournoi spécial rentrée | 30/08/2026 | SSBU, Tekken 8 | Special |
-| Bagarre 2 Bar #139 | 01/09/2026 | SSBU, 2XKO | Weekly |
+| O'Corner Pressure #9 | 01/09/2026 | SSBU, 2XKO | Weekly |
 
 Le bot traite les lignes 1, 2 et 4 (la 4 une fois dans sa fenêtre J-3),
 ignore la 3.

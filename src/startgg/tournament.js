@@ -17,7 +17,8 @@ const BROWSER_LIB_URL = pathToFileURL(path.join(__dirname, 'browser', 'index.js'
 const DAY_NUMBERS = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
 
 function detectType(name) {
-  if (/bagarre\s*(2|de)\s*bar/i.test(name)) return 'Bagarre 2 Bar';
+  // Apostrophe droite, typographique ou absente ("O'Corner", "O’Corner", "OCorner").
+  if (/o\s*['’`]?\s*corner\s*pressure/i.test(name)) return "O'Corner Pressure";
   if (/72\s*hit\s*combo/i.test(name)) return '72 Hit Combo';
   throw new Error(`Impossible de determiner le type de weekly depuis le nom "${name}".`);
 }

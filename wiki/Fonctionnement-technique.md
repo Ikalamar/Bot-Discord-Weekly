@@ -134,7 +134,7 @@ Pour chaque ligne "Weekly" du sheet a J-3 ou moins :
                     annonce directes, comme avant.
 
   Echec de creation ?
-    -> instructions manuelles postees
+    -> instructions manuelles postees dans le salon de controle
        PAS marque comme traite (nouvel essai le lendemain)
 ```
 

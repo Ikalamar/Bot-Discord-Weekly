@@ -20,6 +20,25 @@ async function announce(client, content) {
   }
 }
 
+/**
+ * Message reserve aux TOs (erreurs, instructions manuelles) : salon de controle
+ * uniquement, jamais les salons d'annonces publics. Sans salon de controle, on
+ * log plutot que de polluer les annonces.
+ */
+async function notifyAdmin(client, content) {
+  const { controlChannel } = loadConfig();
+  if (!controlChannel) {
+    console.warn(`Aucun salon de controle configure (/salon-admin) : message admin non envoye.\n${content}`);
+    return;
+  }
+  try {
+    const channel = await client.channels.fetch(controlChannel);
+    if (channel) await channel.send(content);
+  } catch (err) {
+    console.error(`Envoi Discord echoue sur le salon de controle ${controlChannel}:`, err.message);
+  }
+}
+
 function roleMention() {
   const config = loadConfig();
   return config.weeklyRoleId ? `<@&${config.weeklyRoleId}> ` : '';
@@ -79,6 +98,7 @@ function manualFallbackMessage(row, error) {
 
 module.exports = {
   announce,
+  notifyAdmin,
   weeklyAnnouncement,
   successMessage,
   manualFallbackMessage,

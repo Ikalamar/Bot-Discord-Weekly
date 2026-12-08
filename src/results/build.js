@@ -46,7 +46,8 @@ async function fetchTournament(slug) {
 async function fetchStandings(eventId) {
   const data = await queryStartgg(
     `query($id:ID!){event(id:$id){standings(query:{page:1,perPage:8}){
-       nodes{placement entrant{id participants{gamerTag}}}}}}`,
+       nodes{placement entrant{id name participants{gamerTag
+         user{authorizations(types:[TWITTER]){externalUsername}}}}}}}}`,
     { id: eventId },
   );
   return [...(data.event?.standings?.nodes || [])].sort((a, b) => a.placement - b.placement);
@@ -100,7 +101,14 @@ async function buildPlayers({ event, gameKey, standings, mains, gameData, warnin
   for (const { entrant } of standings) {
     const tags = entrant.participants.map((p) => p.gamerTag.trim());
     const name = tags.join(' / ');
-    const player = { name, character: null, skin: 0 };
+    const twitter = tags.length === 1 ? entrant.participants[0].user?.authorizations?.[0]?.externalUsername : null;
+    const player = {
+      name,
+      teamName: entrant.name?.trim() || name, // "TEAM | Pseudo"
+      handle: twitter ? `@${twitter}` : '',
+      character: null,
+      skin: 0,
+    };
     players.push(player);
     if (tags.length > 1) continue; // equipe : pas de personnage unique
 
@@ -169,8 +177,10 @@ async function buildResults(slug) {
     return { status: 'unfinished', name, detail: unfinished.map((b) => b.label).join(', ') };
   }
 
-  const style = config.series[type];
-  if (!style) return { status: 'unconfigured', name, detail: type };
+  const series = config.series[type];
+  if (!series) return { status: 'unconfigured', name, detail: type };
+  // Reglages propres au bot ; le reste est passe tel quel a top8er.
+  const { teamTags, socials, ...style } = series;
 
   const warnings = [];
   let mains = [];
@@ -194,7 +204,11 @@ async function buildResults(slug) {
     const data = await top8er.generate({
       template: config.template,
       game: game.top8er,
-      players,
+      players: players.map((p) => ({
+        ...p,
+        name: teamTags ? p.teamName : p.name,
+        handle: socials ? p.handle : '',
+      })),
       options: {
         ...style,
         topright: `start.gg/${tournament.slug}`,

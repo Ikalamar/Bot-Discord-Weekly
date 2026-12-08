@@ -122,6 +122,9 @@ visuel de chaque série.
 }
 ```
 
+Deux réglages facultatifs par série : `teamTags: true` affiche le tag d'équipe
+devant le pseudo, `socials: true` le compte Twitter lié au profil start.gg.
+
 Une série absente de `series` n'a pas de résultats publiés (le salon de contrôle
 est prévenu). Les images sont dans `assets/top8/`. Les changements s'appliquent
 sans redémarrage.

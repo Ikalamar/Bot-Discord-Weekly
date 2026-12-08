@@ -29,7 +29,8 @@ const imageOption = (relativePath) => ({
 });
 
 /**
- * @param {{ template: string, game: string, players: { name: string, character: string|null, skin: number }[],
+ * @param {{ template: string, game: string,
+ *           players: { name: string, character: string|null, skin: number, handle?: string }[],
  *           options: object }} params  `options.logo` et `options.background` sont des chemins de fichiers.
  * @returns {Promise<Buffer>} image PNG
  */
@@ -39,7 +40,7 @@ async function generate({ template, game, players, options }) {
     const player = players[i];
     const character = Array(CHARACTER_SLOTS).fill(null);
     if (player?.character) character[0] = [player.character, player.skin];
-    return { name: player?.name ?? '', character };
+    return { name: player?.name ?? '', character, social_handle: player?.handle ?? '' };
   });
 
   const payload = { ...options };

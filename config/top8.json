@@ -13,6 +13,15 @@
       "darkenbg": false,
       "logo": "assets/top8/72-hit-combo/logo.png",
       "background": "assets/top8/72-hit-combo/banniere.webp"
+    },
+    "O'Corner Pressure": {
+      "teamTags": true,
+      "socials": true,
+      "layoutcolor": "#030304",
+      "layoutcolor2": "#ffffff",
+      "darkenbg": true,
+      "logo": "assets/top8/o-corner-pressure/logo.png",
+      "background": "assets/top8/o-corner-pressure/banniere.webp"
     }
   }
 }

@@ -8,6 +8,7 @@
   },
   "series": {
     "72 Hit Combo": {
+      "socials": true,
       "layoutcolor": "#030304",
       "layoutcolor2": "#f9cf50",
       "darkenbg": false,

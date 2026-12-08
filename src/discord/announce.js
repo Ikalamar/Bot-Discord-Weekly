@@ -96,12 +96,22 @@ function manualFallbackMessage(row, error) {
   );
 }
 
+function searchFailedMessage(row, error) {
+  return (
+    `⚠️ **Impossible de vérifier si "${row.name}" (${row.date.toLocaleDateString('fr-FR')}) existe déjà sur start.gg** : ` +
+    `rien n'a été créé.\n` +
+    `Nouvel essai à la vérification quotidienne de 8h (à partir de J-3), ou relancez \`/next-tournament\`.\n` +
+    `Détail : ${error.message.slice(0, 1000)}`
+  );
+}
+
 module.exports = {
   announce,
   notifyAdmin,
   weeklyAnnouncement,
   successMessage,
   manualFallbackMessage,
+  searchFailedMessage,
   formatFrenchDate,
   roleMention,
 };

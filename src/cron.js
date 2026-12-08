@@ -2,6 +2,8 @@
 //
 //   - tournoi deja existant sur start.gg -> demande dans le salon de controle
 //     s'il faut annoncer (aucune creation)
+//   - recherche en echec (existence inconnue) -> aucune creation, TOs prevenus,
+//     nouvel essai a la verification suivante
 //   - sinon -> creation + publication + annonce, sans intervention. Sans modele
 //     exact pour les jeux : creation SANS publication, puis demande de validation
 //     aux TOs (salon de controle) avant de publier et annoncer
@@ -17,7 +19,7 @@ const sheets = require('./sheets');
 const tournament = require('./startgg/tournament');
 const { findExistingMatch } = require('./startgg/duplicate-check');
 const { hasBeenProcessed, markProcessed, getLastCheckDate, setLastCheckDate } = require('./state');
-const { announce, notifyAdmin, successMessage, manualFallbackMessage } = require('./discord/announce');
+const { announce, notifyAdmin, successMessage, manualFallbackMessage, searchFailedMessage } = require('./discord/announce');
 const { askConfirmation, askPublishConfirmation } = require('./discord/confirm');
 const { loadConfig } = require('./config-store');
 
@@ -80,7 +82,15 @@ async function processRows(client) {
       continue;
     }
 
-    const match = await findExistingMatch(row.name);
+    let match;
+    try {
+      match = await findExistingMatch(row.name);
+    } catch (err) {
+      // Pas de markProcessed : la prochaine verification reessaie.
+      console.error(`Recherche impossible pour "${row.name}", rien cree:`, err.message);
+      await notifyAdmin(client, searchFailedMessage(row, err)).catch(() => {});
+      continue;
+    }
 
     if (match) {
       try {

@@ -41,8 +41,10 @@ async function findBySlugGuess(name) {
     throw err;
   }
 
+  // Un tournoi absent donne un 404 : une reponse 200 sans tournoi est une anomalie,
+  // pas un "introuvable".
   const tournament = data?.entities?.tournament;
-  if (!tournament) return null;
+  if (!tournament) throw new Error(`Reponse start.gg inattendue pour le slug "${slug}".`);
 
   return {
     url: `https://www.start.gg/${tournament.slug}`,

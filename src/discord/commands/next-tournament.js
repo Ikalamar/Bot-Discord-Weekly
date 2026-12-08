@@ -4,6 +4,7 @@ const tournament = require('../../startgg/tournament');
 const { findExistingMatch } = require('../../startgg/duplicate-check');
 const { loadConfig } = require('../../config-store');
 const { askConfirmation, askCreateConfirmation } = require('../confirm');
+const { notifyAdmin, searchFailedMessage } = require('../announce');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -29,14 +30,25 @@ module.exports = {
 
     // Meme verification que celle faite automatiquement chaque jour, pour ne jamais proposer de
     // creer un tournoi qui existe deja.
-    const match = await findExistingMatch(row.name);
+    let match;
+    try {
+      match = await findExistingMatch(row.name);
+    } catch (err) {
+      console.error(`Recherche impossible pour "${row.name}":`, err.message);
+      await notifyAdmin(interaction.client, searchFailedMessage(row, err)).catch(() => {});
+      await interaction.editReply(
+        `⚠️ Impossible de vérifier si **${row.name}** existe déjà sur start.gg : rien n'est proposé. Réessayez dans quelques minutes.`,
+      );
+      return;
+    }
 
     if (match) {
-      await askConfirmation(interaction.client, row, match);
+      const asked = await askConfirmation(interaction.client, row, match);
 
       const { controlChannel } = loadConfig();
       const controlRef = controlChannel ? `<#${controlChannel}>` : 'le salon de contrôle';
-      await interaction.editReply(`🔎 **${row.name}** existe déjà — confirmation demandée dans ${controlRef}.`);
+      const status = asked ? 'confirmation demandée' : 'validation de publication toujours en attente';
+      await interaction.editReply(`🔎 **${row.name}** existe déjà — ${status} dans ${controlRef}.`);
       return;
     }
 

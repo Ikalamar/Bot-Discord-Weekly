@@ -7,7 +7,16 @@ import { STATE_FILE, API_HEADERS } from './config.js';
 const BASE = 'https://www.start.gg';
 
 async function cookieHeader() {
-  const state = JSON.parse(await readFile(STATE_FILE, 'utf8'));
+  let raw;
+  try {
+    raw = await readFile(STATE_FILE, 'utf8');
+  } catch (err) {
+    // Jamais connecte (installation neuve) : requete anonyme. Une erreur ici
+    // bloquerait la premiere creation, qui est ce qui cree la session.
+    if (err.code === 'ENOENT') return '';
+    throw err;
+  }
+  const state = JSON.parse(raw);
   return state.cookies
     .filter((c) => c.domain.includes('start.gg'))
     .map((c) => `${c.name}=${c.value}`)

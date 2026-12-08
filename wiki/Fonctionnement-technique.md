@@ -92,7 +92,7 @@ Deux problèmes constatés en conditions réelles :
 2. Un tournoi non publié est invisible pour l'API publique, qui n'indexe que
    le publié.
 
-`src/startgg/duplicate-check.js` combine deux stratégies :
+`src/startgg/duplicate-check.js` combine trois stratégies :
 
 - `src/startgg/admin-api.js` : slug deviné depuis le nom (minuscules,
   ponctuation → tirets), requête directe sur `/api/-/rest/tournament/<slug>`
@@ -100,11 +100,19 @@ Deux problèmes constatés en conditions réelles :
   du tournoi trouvé (testé) : couvre tournois publics tiers et tournois non
   publiés du bot. Appel REST simple, pas de navigateur nécessaire
   (`src/startgg/browser/api-client.js`).
+- API publique GraphQL, même slug (`tournament(slug: "tournament/<slug>")`) :
+  tournois publiés, sans dépendre de la session.
 - `src/startgg/public-api.js` : recherche par nom exact, secours si le slug
-  deviné ne correspond à rien.
+  deviné ne correspond à rien. Peu fiable (`null` constaté pour des tournois
+  existants).
+
+« Introuvable » n'est conclu que si les trois recherches ont répondu. Si aucune
+ne trouve le tournoi et qu'au moins une a échoué (réseau, réponse illisible),
+l'ensemble est retenté une fois. Nouvel échec : rien n'est créé, le salon de
+contrôle est prévenu, et la ligne n'est pas marquée traitée.
 
 Limite non contournable : tournoi non publié d'un autre compte, sur lequel le
-bot n'est pas admin, reste invisible dans les deux cas.
+bot n'est pas admin, reste invisible dans tous les cas.
 
 ## Cycle quotidien
 
@@ -117,7 +125,9 @@ Pour chaque ligne "Weekly" du sheet a J-3 ou moins :
   Deja traite avec succes (memoire locale) ?
     OUI -> ignore
 
-  Existe deja sur start.gg (deux etages) ?
+  Existe deja sur start.gg (trois etages) ?
+    ECHEC DE LA RECHERCHE -> rien n'est cree, message dans le salon de controle,
+           PAS marque comme traite (nouvel essai a la verification suivante)
     OUI -> confirmation dans le salon de controle, marque comme traite
     NON -> modele exact pour la combinaison de jeux ?
              OUI -> clone + publication + annonce automatique, marque comme traite
@@ -178,6 +188,13 @@ Deux flux :
 - `announce` : posé par la vérification quotidienne ou `/next-tournament` sur tournoi déjà
   existant.
 - `create` : posé uniquement par `/next-tournament` sur absence de doublon.
+
+Une seule demande en attente par ligne du sheet. Une validation de publication
+n'est pas remplacée tant que le tournoi reste non publié, et un bouton dont la
+demande a été remplacée répond qu'elle n'est plus valable.
+
+Une création lancée par bouton, ou une annonce confirmée, est inscrite dans la
+mémoire locale : la vérification quotidienne ne redemande rien.
 
 Chaque interaction est acquittée immédiatement (`interaction.deferUpdate()`)
 avant tout travail réseau. Discord invalide une interaction non acquittée

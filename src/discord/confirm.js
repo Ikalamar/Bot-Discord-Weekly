@@ -15,6 +15,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('
 
 const { DATA_DIR, PENDING_FILE } = require('../paths');
 const { loadConfig } = require('../config-store');
+const { hasBeenProcessed, markProcessed } = require('../state');
 
 function loadPending() {
   if (!fs.existsSync(PENDING_FILE)) return {};
@@ -32,12 +33,14 @@ function savePending(pending) {
  * @param {import('discord.js').Client} client
  * @param {{ rowNumber: number, name: string, games: string[] }} row
  * @param {{ url: string, published: boolean, startAt: number|null, timezone: string|null }} match
+ * @returns {Promise<boolean>} false si rien n'est demande parce qu'une validation
+ *   de publication attend deja un clic pour ce tournoi.
  */
 async function askConfirmation(client, row, match) {
   const config = loadConfig();
   if (!config.controlChannel) {
     console.warn('Aucun salon de controle configure (/salon-admin) : confirmation non envoyee.');
-    return;
+    return true;
   }
 
   let type = null;
@@ -48,6 +51,11 @@ async function askConfirmation(client, row, match) {
   }
 
   const pending = loadPending();
+  // Une seule demande par ligne : remplacer une validation de publication en
+  // attente rendrait ses boutons inutilisables.
+  const waiting = pending[row.rowNumber];
+  if (!match.published && waiting?.kind === 'publish' && waiting.name === row.name) return false;
+
   pending[row.rowNumber] = {
     kind: 'announce',
     name: row.name,
@@ -77,13 +85,15 @@ async function askConfirmation(client, row, match) {
       `Je fais l'annonce de cette weekly ?`,
     components: [buttons],
   });
+  return true;
 }
 
 async function handleAnnounceButton(interaction, rowNumber, confirmed) {
   const pending = loadPending();
   const entry = pending[rowNumber];
-  if (!entry) {
-    await interaction.reply({ content: 'Cette confirmation a deja ete traitee.', flags: MessageFlags.Ephemeral });
+  // Un bouton ne doit consommer que la demande de son propre type.
+  if (entry?.kind !== 'announce') {
+    await interaction.reply({ content: 'Cette confirmation a deja ete traitee ou remplacee.', flags: MessageFlags.Ephemeral });
     return;
   }
   delete pending[rowNumber];
@@ -110,6 +120,8 @@ async function handleAnnounceButton(interaction, rowNumber, confirmed) {
 
   try {
     await announce(interaction.client, content);
+    // Sans quoi la verification quotidienne redemanderait s'il faut annoncer.
+    markProcessed(entry.name);
     await interaction.editReply({ content: `${baseContent}\n\n✅ Annoncé.`, components: [] });
   } catch (err) {
     console.error(`Annonce echouee pour "${entry.name}":`, err.message);
@@ -168,8 +180,8 @@ async function askCreateConfirmation(interaction, row, source) {
 async function handleCreateButton(interaction, rowNumber, confirmed) {
   const pending = loadPending();
   const entry = pending[rowNumber];
-  if (!entry) {
-    await interaction.reply({ content: 'Cette confirmation a deja ete traitee.', flags: MessageFlags.Ephemeral });
+  if (entry?.kind !== 'create') {
+    await interaction.reply({ content: 'Cette confirmation a deja ete traitee ou remplacee.', flags: MessageFlags.Ephemeral });
     return;
   }
   delete pending[rowNumber];
@@ -186,9 +198,49 @@ async function handleCreateButton(interaction, rowNumber, confirmed) {
   await interaction.editReply({ content: `${baseContent}\n\n⏳ Création en cours...`, components: [] });
 
   const tournament = require('../startgg/tournament');
-  const { announce, successMessage } = require('./announce');
+  const { announce, successMessage, notifyAdmin, searchFailedMessage } = require('./announce');
+  const { findExistingMatch } = require('../startgg/duplicate-check');
 
   const row = { rowNumber: Number(rowNumber), name: entry.name, date: new Date(entry.date), games: entry.games };
+
+  // Le clic peut arriver des heures apres la question : le tournoi a pu etre
+  // cree entre-temps (verification quotidienne, ou a la main).
+  let match;
+  try {
+    match = await findExistingMatch(row.name);
+  } catch (err) {
+    console.error(`Recherche impossible pour "${row.name}", rien cree:`, err.message);
+    await notifyAdmin(interaction.client, searchFailedMessage(row, err)).catch(() => {});
+    await interaction.editReply({
+      content:
+        `${baseContent}\n\n⚠️ Impossible de vérifier si le tournoi existe déjà : rien n'a été créé. ` +
+        'Relancez `/next-tournament` dans quelques minutes.',
+      components: [],
+    });
+    return;
+  }
+
+  if (match) {
+    let followUp = '';
+    const { controlChannel } = loadConfig();
+    // Deja pris en charge par la verification quotidienne : redemander ferait un
+    // doublon d'annonce, ou ecraserait une validation de publication en attente.
+    if (controlChannel && !hasBeenProcessed(row.name)) {
+      try {
+        const asked = await askConfirmation(interaction.client, row, match);
+        followUp = asked
+          ? `\nAnnonce à confirmer dans <#${controlChannel}>.`
+          : `\nValidation de publication toujours en attente dans <#${controlChannel}>.`;
+      } catch (err) {
+        console.error(`Confirmation impossible pour "${row.name}":`, err.message);
+      }
+    }
+    await interaction.editReply({
+      content: `${baseContent}\n\n🔎 Existe déjà, rien n'a été créé : ${match.url}${followUp}`,
+      components: [],
+    });
+    return;
+  }
 
   try {
     const result = await tournament.createTournamentForRow(row);
@@ -196,6 +248,7 @@ async function handleCreateButton(interaction, rowNumber, confirmed) {
 
     if (!result.published) {
       const where = await askPublishConfirmation(interaction.client, row, result, interaction.channel);
+      markProcessed(row.name);
       await interaction.editReply({
         content: `${baseContent}\n\n✅ Créé, non publié : ${result.url}\nValidation de publication demandée dans ${where}.`,
         components: [],
@@ -204,6 +257,7 @@ async function handleCreateButton(interaction, rowNumber, confirmed) {
     }
 
     await announce(interaction.client, successMessage(result));
+    markProcessed(row.name);
     await interaction.editReply({ content: `${baseContent}\n\n✅ Créé et annoncé : ${result.url}`, components: [] });
   } catch (err) {
     console.error(`Creation manuelle echouee pour "${row.name}":`, err.message);
@@ -262,8 +316,8 @@ async function askPublishConfirmation(client, row, result, fallbackChannel) {
 async function handlePublishButton(interaction, rowNumber, confirmed) {
   const pending = loadPending();
   const entry = pending[rowNumber];
-  if (!entry) {
-    await interaction.reply({ content: 'Cette confirmation a deja ete traitee.', flags: MessageFlags.Ephemeral });
+  if (entry?.kind !== 'publish') {
+    await interaction.reply({ content: 'Cette confirmation a deja ete traitee ou remplacee.', flags: MessageFlags.Ephemeral });
     return;
   }
   delete pending[rowNumber];

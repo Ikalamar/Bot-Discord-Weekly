@@ -59,13 +59,16 @@ Déclenche la vérification quotidienne à la demande.
 /next-tournament
 ```
 
-Aucune option. Trois cas :
+Aucune option. Quatre cas :
 
 - aucune ligne `Weekly` à venir → message d'erreur
 - tournoi déjà existant → confirmation postée dans le salon de contrôle,
   accusé de réception dans le salon d'exécution
-- aucun doublon → boutons **Oui, créer** / **Non** ; sur oui, création +
-  publication + annonce avec suivi en direct du statut
+- recherche en échec (impossible de savoir s'il existe) → rien n'est proposé,
+  le salon de contrôle est prévenu
+- aucun doublon → boutons **Oui, créer** / **Non** ; sur oui, l'existence est
+  revérifiée (le clic peut être tardif), puis création + publication + annonce
+  avec suivi en direct du statut
 
 Contrairement à la vérification automatique, ignore la limite J-3 : prend le prochain tournoi,
 quelle que soit son échéance.

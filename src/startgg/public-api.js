@@ -72,4 +72,10 @@ async function getTournamentBannerUrl(tournamentId) {
   return images.find((i) => i.type === 'banner')?.url ?? null;
 }
 
-module.exports = { queryStartgg, findTournamentByExactName, getTournamentBannerUrl };
+/** "https://www.start.gg/tournament/xxx/details" -> "tournament/xxx", sinon null. */
+function slugFromUrl(url) {
+  const match = String(url).match(/tournament\/([a-z0-9-]+)/i);
+  return match ? `tournament/${match[1].toLowerCase()}` : null;
+}
+
+module.exports = { queryStartgg, findTournamentByExactName, getTournamentBannerUrl, slugFromUrl };

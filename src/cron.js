@@ -13,6 +13,9 @@
 // Chaque ligne est traitee independamment : un echec n'empeche pas les autres
 // de passer. Les succes sont memorises (src/state.js) pour ne pas etre
 // reproposes les jours suivants ; les echecs non, pour etre reessayes.
+//
+// La meme verification publie ensuite les resultats des weeklies de la veille
+// (voir src/discord/results.js).
 
 const cron = require('node-cron');
 const sheets = require('./sheets');
@@ -22,6 +25,8 @@ const { hasBeenProcessed, markProcessed, getLastCheckDate, setLastCheckDate } = 
 const { announce, notifyAdmin, successMessage, manualFallbackMessage, searchFailedMessage } = require('./discord/announce');
 const { askConfirmation, askPublishConfirmation } = require('./discord/confirm');
 const { loadConfig } = require('./config-store');
+const { publishResults } = require('./discord/results');
+const { findResultsSlug } = require('./results/build');
 
 const TIMEZONE = 'Europe/Paris';
 const CHECK_HOUR = 8;
@@ -58,7 +63,10 @@ async function runCheck(client) {
   running = true;
   try {
     const sheetRead = await processRows(client);
-    if (sheetRead) setLastCheckDate(parisNow().day);
+    if (sheetRead) {
+      await processResults(client);
+      setLastCheckDate(parisNow().day);
+    }
   } finally {
     running = false;
   }
@@ -130,6 +138,46 @@ async function processRows(client) {
     }
   }
   return true;
+}
+
+/**
+ * Resultats des weeklies de la veille. Un seul essai automatique : en cas de
+ * blocage (bracket pas fini, erreur), les TOs sont prevenus et relancent avec
+ * /top8.
+ */
+async function processResults(client) {
+  let rows;
+  try {
+    rows = await sheets.getYesterdayRows();
+  } catch (err) {
+    console.error('Resultats : lecture du Google Sheet impossible:', err.message);
+    return;
+  }
+
+  for (const row of rows) {
+    let slug;
+    try {
+      slug = await findResultsSlug(row.name);
+    } catch (err) {
+      console.error(`Resultats : recherche impossible pour "${row.name}":`, err.message);
+      await notifyAdmin(
+        client,
+        `⚠️ **Résultats de ${row.name} non publiés** : recherche impossible sur start.gg. Relancez avec \`/top8\`.\nDétail : ${err.message.slice(0, 1000)}`,
+      );
+      continue;
+    }
+    if (!slug) {
+      await notifyAdmin(
+        client,
+        `⚠️ **Résultats de ${row.name} non publiés** : tournoi introuvable sur start.gg. Lancez \`/top8 lien:<url>\`.`,
+      );
+      continue;
+    }
+
+    const { report, notify } = await publishResults(client, slug);
+    console.log(`Resultats "${row.name}": ${report}`);
+    if (notify) await notifyAdmin(client, report.slice(0, 2000));
+  }
 }
 
 // Tous les jours a 8h, heure de Paris (independant du fuseau du serveur).

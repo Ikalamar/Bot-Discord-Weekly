@@ -16,6 +16,10 @@ demande d'abord confirmation avant d'annoncer.
 Une commande (`/next-tournament`) permet aussi de déclencher cette
 vérification à la demande, sans attendre le lendemain.
 
+Le lendemain d'une weekly, il publie les podiums et un graph de top 8 par
+bracket dans le salon des résultats (`/set-results-channel`, ou `/top8` à la
+demande).
+
 ## Pourquoi un navigateur headless
 
 L'API GraphQL publique de start.gg n'expose aucune mutation de création de
@@ -50,7 +54,7 @@ configuration](../../wiki/Installation-et-configuration).
 | [Installation et configuration](../../wiki/Installation-et-configuration) | Comptes requis, variables d'environnement, premier lancement |
 | [Format du Google Sheet](../../wiki/Format-du-Google-Sheet) | Colonnes attendues |
 | [Fichiers de configuration](../../wiki/Fichiers-de-configuration) | `source-registry.json`, `schedule.json`, `games.json`, `config.json` |
-| [Commandes Discord](../../wiki/Commandes-Discord) | `/set-channel`, `/salon-admin`, `/set-role`, `/next-tournament` |
+| [Commandes Discord](../../wiki/Commandes-Discord) | `/set-channel`, `/salon-admin`, `/set-role`, `/next-tournament`, `/set-results-channel`, `/top8` |
 | [Fonctionnement technique](../../wiki/Fonctionnement-technique) | Architecture, endpoints utilisés, limites connues |
 | [Dépannage](../../wiki/Dépannage) | Problèmes rencontrés et solutions |
 

@@ -72,3 +72,31 @@ Aucune option. Quatre cas :
 
 Contrairement à la vérification automatique, ignore la limite J-3 : prend le prochain tournoi,
 quelle que soit son échéance.
+
+## `/set-results-channel`
+
+Définit le salon (un seul) où sont publiés les résultats et les graphs de top 8.
+
+```
+/set-results-channel salon:#resultats
+```
+
+| Option | Requis | Description |
+| --- | --- | --- |
+| `salon` | oui | Salon des résultats |
+| `retirer` | non | `true` pour désactiver |
+
+## `/top8`
+
+Publie les résultats à la demande, par exemple après avoir terminé un bracket
+resté ouvert.
+
+```
+/top8
+/top8 lien:https://www.start.gg/tournament/72-hit-combo-27
+```
+
+| Option | Requis | Description |
+| --- | --- | --- |
+| `lien` | non | Tournoi visé ; par défaut la dernière weekly du sheet, jour même compris |
+| `republier` | non | `true` pour reposter des résultats déjà publiés |

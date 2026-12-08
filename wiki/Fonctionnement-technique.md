@@ -176,6 +176,25 @@ réalité déjà utilisée à d'autres fins dans le sheet réel, et le sheet com
 mémoire couplait la logique du bot à un système externe modifiable par
 n'importe qui. La mémoire locale ne dépend d'aucune convention de colonnes.
 
+## Résultats et graphs de top 8
+
+La vérification quotidienne traite aussi les weeklies datées de la veille
+(`src/results/build.js`, `src/discord/results.js`) :
+
+```
+Brackets SSBU / SF6 / GGST avec au moins 2 inscrits
+  Un seul pas termine ?  -> rien n'est publie, salon de controle prevenu
+  Tous termines          -> un graph par bracket, un seul message avec les podiums
+```
+
+Un seul essai automatique : après un blocage ou une erreur, relancer avec
+`/top8`. Les publications sont mémorisées dans `data/posted-results.json`.
+
+Les graphs sont générés par l'API de [top8er.com](https://www.top8er.com), celle
+qu'utilise leur site : non documentée, elle peut changer sans préavis. Elle
+exige exactement 8 joueurs (cases vides au-delà des inscrits) et 3 cases
+personnage par joueur.
+
 ## Boutons de confirmation Discord
 
 Un `customId` de bouton ne transporte qu'un identifiant court (`announce:23`),

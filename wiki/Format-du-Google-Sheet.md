@@ -61,3 +61,22 @@ locale](Fonctionnement-technique#m%C3%A9moire-locale)).
 
 Le bot traite les lignes 1, 2 et 4 (la 4 une fois dans sa fenêtre J-3),
 ignore la 3.
+
+## Onglet `Mains`
+
+Carnet des personnages utilisés pour les graphs de résultats. Le calendrier doit
+rester le **premier** onglet du sheet.
+
+| A : Nom | B : Jeu | C : Personnage | D : Skin |
+| --- | --- | --- | --- |
+| `Ikalamar` | `SSBU` | `Ridley` | `7` |
+| `Ikalamar` | `SF6` | `Ingrid` | |
+
+- **Nom** : pseudo start.gg, sans le tag d'équipe. À mettre à jour si le joueur
+  change de pseudo.
+- **Jeu** : `SSBU`, `SF6` ou `GGST`.
+- **Personnage** : nom utilisé par top8er.com (casse et ponctuation ignorées).
+- **Skin** : facultatif, à partir de 0 (visuel par défaut). SF6 n'a que le 0.
+
+Joueur absent de l'onglet : le bot reprend le personnage reporté dans le
+bracket, sinon la case reste vide et le salon de contrôle est prévenu.

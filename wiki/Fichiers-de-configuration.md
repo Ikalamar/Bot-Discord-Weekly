@@ -99,6 +99,33 @@ Ajout d'un jeu : entrée avec `key` stable et alias plausibles, puis entrées
 correspondantes dans `source-registry.json` une fois un premier tournoi créé
 sur start.gg avec ce jeu.
 
+## `top8.json`
+
+Graphs de résultats : template top8er, jeux concernés (un graph par bracket) et
+visuel de chaque série.
+
+```json
+{
+  "template": "top8er",
+  "games": {
+    "SSBU": { "videogameId": 1386, "top8er": "ssbu" }
+  },
+  "series": {
+    "72 Hit Combo": {
+      "layoutcolor": "#030304",
+      "layoutcolor2": "#f9cf50",
+      "darkenbg": false,
+      "logo": "assets/top8/72-hit-combo/logo.png",
+      "background": "assets/top8/72-hit-combo/banniere.webp"
+    }
+  }
+}
+```
+
+Une série absente de `series` n'a pas de résultats publiés (le salon de contrôle
+est prévenu). Les images sont dans `assets/top8/`. Les changements s'appliquent
+sans redémarrage.
+
 ## `config.json`
 
 Généré depuis `config.example.json` au premier lancement (`src/config-store.js`).
@@ -108,6 +135,7 @@ Non versionné.
 {
   "discordChannels": ["123456789"],
   "controlChannel": "987654321",
+  "resultsChannel": "246813579",
   "weeklyRoleId": "555555555",
   "contact": {
     "type": "discord",
@@ -117,7 +145,7 @@ Non versionné.
 ```
 
 Tous les champs sauf `contact.value` se configurent via les commandes
-Discord (`/set-channel`, `/salon-admin`, `/set-role`, voir [Commandes
+Discord (`/set-channel`, `/salon-admin`, `/set-role`, `/set-results-channel`, voir [Commandes
 Discord](Commandes-Discord)). `contact.value` se remplit à la main : lien de
 contact utilisé lors de la création (champ requis par start.gg même si le
 clone reprend normalement le contact de la source).

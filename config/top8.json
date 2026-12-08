@@ -1,0 +1,18 @@
+{
+  "_comment": "Graphs de top 8. Une entree par serie dans 'series' ; une serie absente n'a pas de resultats publies. Les images sont relatives a la racine du projet. Les cles de 'games' correspondent a la colonne Jeu de l'onglet Mains.",
+  "template": "top8er",
+  "games": {
+    "SSBU": { "videogameId": 1386, "top8er": "ssbu" },
+    "SF6": { "videogameId": 43868, "top8er": "sf6" },
+    "GGST": { "videogameId": 33945, "top8er": "ggst" }
+  },
+  "series": {
+    "72 Hit Combo": {
+      "layoutcolor": "#030304",
+      "layoutcolor2": "#f9cf50",
+      "darkenbg": false,
+      "logo": "assets/top8/72-hit-combo/logo.png",
+      "background": "assets/top8/72-hit-combo/banniere.webp"
+    }
+  }
+}

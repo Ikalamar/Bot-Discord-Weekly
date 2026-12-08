@@ -8,7 +8,7 @@
 // Un echec n'est volontairement pas marque, pour etre reessaye le lendemain.
 
 const fs = require('fs');
-const { DATA_DIR, PROCESSED_FILE, LAST_CHECK_FILE } = require('./paths');
+const { DATA_DIR, PROCESSED_FILE, LAST_CHECK_FILE, RESULTS_FILE } = require('./paths');
 
 function load() {
   if (!fs.existsSync(PROCESSED_FILE)) return {};
@@ -46,4 +46,29 @@ function setLastCheckDate(date) {
   fs.writeFileSync(LAST_CHECK_FILE, JSON.stringify({ date, at: new Date().toISOString() }, null, 2) + '\n', 'utf8');
 }
 
-module.exports = { hasBeenProcessed, markProcessed, getLastCheckDate, setLastCheckDate };
+// Resultats deja publies (cle : slug start.gg), pour ne jamais les poster deux
+// fois entre la verification quotidienne et /top8.
+function loadResults() {
+  if (!fs.existsSync(RESULTS_FILE)) return {};
+  return JSON.parse(fs.readFileSync(RESULTS_FILE, 'utf8'));
+}
+
+function hasPostedResults(slug) {
+  return Boolean(loadResults()[slug]);
+}
+
+function markResultsPosted(slug) {
+  const store = loadResults();
+  store[slug] = new Date().toISOString();
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(RESULTS_FILE, JSON.stringify(store, null, 2) + '\n', 'utf8');
+}
+
+module.exports = {
+  hasBeenProcessed,
+  markProcessed,
+  getLastCheckDate,
+  setLastCheckDate,
+  hasPostedResults,
+  markResultsPosted,
+};

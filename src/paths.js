@@ -20,10 +20,12 @@ module.exports = {
   GAMES_FILE: path.join(CONFIG_DIR, 'games.json'),
   SCHEDULE_FILE: path.join(CONFIG_DIR, 'schedule.json'),
   SOURCE_REGISTRY_FILE: path.join(CONFIG_DIR, 'source-registry.json'),
+  TOP8_FILE: path.join(CONFIG_DIR, 'top8.json'),
 
   PENDING_FILE: path.join(DATA_DIR, 'pending-confirmations.json'),
   PROCESSED_FILE: path.join(DATA_DIR, 'processed-tournaments.json'),
   LAST_CHECK_FILE: path.join(DATA_DIR, 'last-check.json'),
+  RESULTS_FILE: path.join(DATA_DIR, 'posted-results.json'),
   SESSION_FILE: path.join(DATA_DIR, 'startgg-session.json'),
 
   ENV_FILE: path.join(ROOT, '.env'),

@@ -1,5 +1,6 @@
-// Lecture du Google Sheet, source de verite du calendrier.
-// Colonnes attendues (en-tetes en ligne 1) : Nom | Date | Jeux | Type
+// Lecture du Google Sheet, source de verite du calendrier (premier onglet) et du
+// carnet des personnages (onglet "Mains").
+// Colonnes du calendrier (en-tetes en ligne 1) : Nom | Date | Jeux | Type
 //
 // Le bot n'ecrit jamais dans le sheet : le suivi de "deja traite" se fait dans
 // data/processed-tournaments.json (voir src/state.js).
@@ -7,6 +8,7 @@
 const { google } = require('googleapis');
 
 const RANGE = 'A2:D';
+const MAINS_RANGE = 'Mains!A2:D';
 const DAYS_THRESHOLD = 3;
 const REQUIRED_TYPE = 'weekly';
 
@@ -88,4 +90,29 @@ async function getNextRow() {
   return rows.find((r) => daysUntil(r.date) >= 0) || null;
 }
 
-module.exports = { getPendingRows, getNextRow };
+/** Les weeklies de la veille, dont les resultats sont a publier. */
+async function getYesterdayRows() {
+  const rows = await getWeeklyRows();
+  return rows.filter((r) => daysUntil(r.date) === -1);
+}
+
+/** La derniere weekly jouee, aujourd'hui compris (pour /top8). */
+async function getLastPlayedRow() {
+  const rows = await getWeeklyRows();
+  return rows.filter((r) => daysUntil(r.date) <= 0).at(-1) || null;
+}
+
+/** Carnet des personnages : onglet "Mains", colonnes Nom | Jeu | Personnage | Skin. */
+async function getMains() {
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  if (!spreadsheetId) throw new Error('GOOGLE_SHEET_ID manquant (voir .env.example).');
+
+  const sheets = await getSheetsClient();
+  const res = await sheets.spreadsheets.values.get({ spreadsheetId, range: MAINS_RANGE });
+  return (res.data.values || []).map((row) => {
+    const [name = '', game = '', character = '', skin = ''] = row.map((cell) => String(cell).trim());
+    return { name, game, character, skin };
+  });
+}
+
+module.exports = { getPendingRows, getNextRow, getYesterdayRows, getLastPlayedRow, getMains };
